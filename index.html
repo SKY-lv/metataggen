@@ -1,0 +1,102 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>MetaTagGenerator - Meta标签生成器</title>
+<style>
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:-apple-system,'Segoe UI',sans-serif;background:#0f172a;color:#e2e8f0;min-height:100vh;}
+.app{max-width:800px;margin:0 auto;padding:20px;}
+.header{text-align:center;margin-bottom:20px;}
+.header h1{font-size:1.5em;} .header h1 span{color:#10b981;}
+.card{background:#1e293b;border-radius:12px;padding:20px;margin-bottom:16px;}
+.card h2{font-size:14px;color:#94a3b8;margin-bottom:12px;}
+input,textarea,select{width:100%;background:#0f172a;border:1px solid #334155;border-radius:8px;color:#e2e8f0;padding:12px;font-size:14px;}
+input:focus,textarea:focus{outline:none;border-color:#10b981;}
+textarea{resize:vertical;min-height:80px;font-family:'Courier New',monospace;font-size:13px;}
+.btn{padding:12px 24px;background:#10b981;color:#000;border:none;border-radius:8px;cursor:pointer;font-size:14px;font-weight:500;margin:8px 8px 8px 0;}
+output{background:#0f172a;border-radius:8px;padding:16px;font-family:'Courier New',monospace;font-size:13px;white-space:pre-wrap;word-break:break-all;display:block;min-height:100px;}
+</style>
+</head>
+<body>
+<div class="app">
+  <div class="header"><h1>MetaTag<span>Generator</span></h1></div>
+  
+  <div class="card">
+    <h2>基础信息</h2>
+    <input type="text" id="title" placeholder="网页标题" value="我的网站">
+    <input type="text" id="description" placeholder="网页描述" value="这是一个很棒的网站" style="margin-top:8px">
+    <input type="text" id="url" placeholder="网站URL" value="https://example.com" style="margin-top:8px">
+    <input type="text" id="image" placeholder="预览图URL" value="https://example.com/og.jpg" style="margin-top:8px">
+  </div>
+  
+  <div class="card">
+    <h2>高级设置</h2>
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px">
+      <input type="text" id="author" placeholder="作者" value="">
+      <input type="text" id="keywords" placeholder="关键词(逗号分隔)" value="">
+      <select id="type"><option value="website">website</option><option value="article">article</option><option value="product">product</option></select>
+      <select id="twitter"><option value="summary">Twitter: Summary</option><option value="summary_large_image">Twitter: Large Image</option><option value="">不生成</option></select>
+    </div>
+  </div>
+  
+  <button class="btn" onclick="generate()">生成代码</button>
+  <button class="btn" onclick="copy()">复制</button>
+  <button class="btn" onclick="selectAll()">全选</button>
+  
+  <div class="card" style="margin-top:16px">
+    <h2>生成的Meta标签</h2>
+    <output id="output"></output>
+  </div>
+</div>
+
+<script>
+function generate() {
+  const title = document.getElementById('title').value;
+  const desc = document.getElementById('description').value;
+  const url = document.getElementById('url').value;
+  const image = document.getElementById('image').value;
+  const author = document.getElementById('author').value;
+  const keywords = document.getElementById('keywords').value;
+  const type = document.getElementById('type').value;
+  const twitter = document.getElementById('twitter').value;
+  
+  let html = `  <title>${title}</title>\n`;
+  html += `  <meta name="description" content="${desc}">\n`;
+  if (author) html += `  <meta name="author" content="${author}">\n`;
+  if (keywords) html += `  <meta name="keywords" content="${keywords}">\n`;
+  html += `\n  <!-- Open Graph -->\n`;
+  html += `  <meta property="og:type" content="${type}">\n`;
+  html += `  <meta property="og:title" content="${title}">\n`;
+  html += `  <meta property="og:description" content="${desc}">\n`;
+  html += `  <meta property="og:url" content="${url}">\n`;
+  html += `  <meta property="og:image" content="${image}">\n`;
+  html += `  <meta property="og:site_name" content="${title}">\n`;
+  html += `\n  <!-- Twitter -->\n`;
+  if (twitter) {
+    html += `  <meta name="twitter:card" content="${twitter}">\n`;
+    html += `  <meta name="twitter:title" content="${title}">\n`;
+    html += `  <meta name="twitter:description" content="${desc}">\n`;
+    html += `  <meta name="twitter:image" content="${image}">\n`;
+  }
+  
+  document.getElementById('output').textContent = html;
+}
+
+function copy() {
+  navigator.clipboard.writeText(document.getElementById('output').textContent);
+}
+
+function selectAll() {
+  const el = document.getElementById('output');
+  const range = document.createRange();
+  range.selectNodeContents(el);
+  window.getSelection().removeAllRanges();
+  window.getSelection().addRange(range);
+}
+
+generate();
+</script>
+</body>
+</html>
